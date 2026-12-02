@@ -548,9 +548,10 @@ a{color:var(--accent);text-underline-offset:.2em}
 @media (max-width:350px){ .nav button svg{display:block} }
 
 /* ============ слова текста: каждое слово нажимается ============ */
-.tw{cursor:pointer;border-radius:6px;-webkit-tap-highlight-color:transparent}
-.tw:hover,.tw:active{background:var(--accent-soft)}
-.tw:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tw,.term{-webkit-tap-highlight-color:transparent}
+.tw{cursor:pointer;border-radius:6px}
+.tw:hover,.tw:active,.term:active{background:var(--accent-soft)}
+.tw:focus-visible,.term:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .wparts{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;text-align:left;margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted)}
 .wparts > div{display:contents}
 .wparts .w{font-size:calc(1.3rem*var(--ar-scale));color:var(--ink);text-align:right;line-height:1.7}
