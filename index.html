@@ -216,7 +216,7 @@ p{margin:0}
 @media (min-width:480px){ .stp{font-size:13px} }
 .ltitle{display:grid;gap:6px;padding-top:4px}
 .ltitle .ar{font:700 calc(1.75rem*var(--ar-scale))/1.6 var(--font-ard);text-align:right}
-.para{display:grid;gap:12px;padding:20px 18px 14px}
+.para{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:20px 18px 14px}
 .src{font-size:calc(1.6rem*var(--ar-scale));line-height:2.15;text-align:right}
 .term{border-bottom:1.5px dotted color-mix(in srgb,var(--accent) 75%,transparent);cursor:pointer}
 .term:hover{background:var(--accent-soft)}
@@ -1019,6 +1019,7 @@ canvas.sf-face.xs{border-radius:50%;background:var(--shell,#1E2559);flex:none}
 /* кнопка у абзаца */
 .sf-prow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sf-prow .disc{flex:1;min-width:0;white-space:nowrap;text-align:left;justify-content:flex-start}
+@media(max-width:420px){.sf-prow{flex-wrap:wrap}.sf-prow .disc{flex:1 1 auto;white-space:normal}}
 .sf-prow .disc > :not(svg){overflow:hidden;text-overflow:ellipsis}
 .sf-pbtn{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:999px;padding:3px 11px 3px 3px;font:600 13px var(--font-ui,inherit);cursor:pointer;min-height:34px}
 .sf-pbtn:hover{background:var(--surface-2)}
@@ -2198,7 +2199,7 @@ const LESSONS = [
       { q: 'Выпадает ли و?', a: 'Нет: правило урока — только для يَفْعِلُ, с касрой. Здесь фатха, и و между ي и фатхой не мешает.', tg: 'وَتُسَلَّمُ' },
       { q: 'Постройте повеление', a: 'Из تَوْجَلُ убираем букву мудари‘: первая буква с сукуном, нужна хамза с касрой. После касры و с сукуном превращается в ي.', tg: 'اِيجَلْ' }] },
     { w: 'وَعَدَ → страд.', ru: 'ему не обещали', self: true, res: 'لَمْ يُوعَدْ', steps: [
-      { q: 'Какая огласовка у средней коренной в страдательном мудари‘?', o: ['фатха: يُفْعَلُ', 'касра: يُفْعِلُ'], ans: 0, a: 'Страдательный мудари‘ всегда на вес يُفْعَلُ: на средней коренной фатха.', tg: 'يُفْعَلُ' },
+      { q: 'Какая огласовка у средней коренной в страдательном мудари‘?', o: ['фатха: يُفْعَلُ', 'касра: يُفْعِلُ'], ans: 0, a: 'У глагола وَعَدَ страдательный мудари‘ строится по модели يُفْعَلُ: يُوعَدُ «ему обещают». На средней коренной фатха.', tg: 'يُفْعَلُ' },
       { q: 'Выпадает ли و?', o: ['нет, касры после неё нет', 'да, это мудари‘'], ans: 0, a: 'و выпадает только перед касрой. Касру убрали — و вернулась: فَإِذَا أُزِيلَتْ كَسْرَةُ مَا بَعْدَهَا أُعِيدَتِ الْوَاوُ.', tg: 'يُوعَدُ' },
       { q: 'Какая форма верна после لَمْ?', o: ['لَمْ يُوعَدْ', 'لَمْ يُعَدْ'], ans: 0, a: 'لَمْ يُوعَدْ «ему не обещали»: джазм меняет только конец слова, و остаётся.', tg: 'لَمْ يُوعَدْ' }] },
   ] },
@@ -6012,7 +6013,7 @@ const ZT = {
   '16:t5': { m: 'fields', per: 1, f: ['прошедшее', 'прошедшее, страд.', 'мудари‘', 'мудари‘, страд.', 'масдар', 'действительное причастие', 'страдательное причастие'].map(l => ({ l, k: 'w' })), p: s => s.split(' – ') },
   /* урок 17 */
   '17:t1': { m: 'ai', per: 1, must: ['речь о букве و у الْمِثَالُ', 'она выпадает только в мудари‘ на вес يَفْعِلُ (с повелением и запретом) и в масдаре на вес فِعْلَةٌ', 'во всех остальных формах сохраняется, с примерами (وَعَدَ، وَعْدٌ، وَاعِدٌ، مَوْعُودٌ، يُوعَدُ)'] },
-  '17:t2': { m: 'fields', per: 2, f: [{ l: 'прошедшее', k: 'w' }, { l: 'мудари‘', k: 'w' }, { l: 'повеление', k: 'w' }], p: s => s.split(' – ').map(x => x.trim()) },
+  '17:t2': { m: 'fields', instruction: 'Для каждого глагола укажите три формы: «он сделал», «он делает» и приказ одному мужчине.', per: 2, f: [{ l: 'прошедшее', k: 'w' }, { l: 'мудари‘', k: 'w' }, { l: 'повеление', k: 'w' }], p: s => s.split(' – ').map(x => x.trim()) },
   '17:t3': { m: 'fields', f: [{ l: 'исходная форма', k: 'w' }], p: s => [s.trim()] },
 };
 
@@ -6152,7 +6153,7 @@ function zQBody(c, st) {
 /* задание */
 function zTBody(c, st) {
   const e = BOOK[c.n].tm[c.i], z = zSpecT(c.n, c.i);
-  const head = `<div class="zq"><div class="qar" lang="ar" dir="rtl">${e.ar}</div><div class="qru">${e.ru}</div>
+  const head = `<div class="zq"><div class="qar" lang="ar" dir="rtl">${e.ar}</div><div class="qru">${z.instruction || e.ru}</div>
     ${e.text ? `<div class="ex-txt">${ar(e.text)}</div>` : ''}${e.ex ? `<div class="ex-eg"><span class="lbl">Пример</span>${ar(e.ex)}</div>` : ''}${e.words ? `<div class="ex-words" lang="ar">${e.words}</div>` : ''}</div>`;
   if (z.m === 'ai' || z.m === 'letters') return head + zWidget(z, 't', st, null);
   /* клавиатура сразу открыта у первого поля, где нужно собрать слово */
@@ -6309,6 +6310,7 @@ async function zCheck(idk) {
     st.listAsk = [];
     const per = c.items.map(j => zCheckItem(c, e, z, j, st, idk));
     fb = per.map(r => r.html).join('');
+    st.retryItems = c.items.filter((_, i) => !per[i].ok || per[i].pend);
     ok = per.every(r => r.ok);
     const pend = ok && per.some(r => r.pend);
     /* формы не из ответа учебника — спросить ИИ, существует ли такая форма */
@@ -6372,6 +6374,7 @@ function zFinish(v, fb) {
   st.done = true; st.v = v;
   st.fb = zFbBox(v, fb);
   zRun().res[zRun().i] = { v, html: zCardSnapshot(c, st) };
+  if (st.retryItems?.length && v !== 'ok') zRun().res[zRun().i].retryItems = st.retryItems;
   persist(); zUpd();
   if (typeof navigator !== 'undefined' && navigator.vibrate && S.hap) try { navigator.vibrate(v === 'ok' ? 12 : [10, 40, 10]); } catch (e) {}
 }
@@ -6559,7 +6562,18 @@ const ZACT = {
   'z-resume': () => { S.z.done = false; persist(); render(); window.scrollTo(0, 0); },
   'z-drop': () => { S.z.run = null; ZS = null; persist(); rerender(); },
   'z-new': () => { S.z.run = null; ZS = null; persist(); render(); window.scrollTo(0, 0); },
-  'z-redo': () => { const r = zRun(); const cards = r.cards.filter((c, i) => r.res[i] && !['ok', 'self-ok', 'skip'].includes(r.res[i].v)).map(c => { if (c.k !== 't' || !c.items.length) return Object.assign({}, c); const e = BOOK[c.n].tm[c.i], z = zSpecT(c.n, c.i); const items = zShuffle(e.it.map((_, j) => j)).slice(0, Math.min(zPer(z), e.it.length)).sort((x, y) => x - y); return Object.assign({}, c, { items }); }); zStart(zShuffle(cards), r.from, r.to, r.mode); },
+  'z-redo': () => {
+    const r = zRun();
+    const cards = [];
+    r.cards.forEach((card, i) => {
+      const result = r.res[i];
+      if (!result || ['ok', 'self-ok', 'skip'].includes(result.v)) return;
+      if (!result.retryItems?.length) { cards.push({ ...card }); return; }
+      const items = result.retryItems;
+      cards.push({ ...card, items, star: zStar(card.n, card.k, card.i + 1, items).length > 0 });
+    });
+    zStart(zShuffle(cards), r.from, r.to, r.mode);
+  },
   'z-mode': el => { S.z.mode = el.dataset.v; persist(); rerender(); },
   'z-skip': () => { const r = zRun(); r.res[r.i] = { v: 'skip', html: '' }; r.i++; ZS = null; persist(); zUpd(); window.scrollTo(0, 0); },
   'z-next': () => { const r = zRun(); r.i++; ZS = null; persist(); zUpd(); window.scrollTo(0, 0); },
