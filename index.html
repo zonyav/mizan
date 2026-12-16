@@ -1068,6 +1068,121 @@ canvas.sf-face.xs{border-radius:50%;background:var(--shell,#1E2559);flex:none}
 .sf-log{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 /* короткая арабская фраза в русском тексте не разрывается переносом (иначе слова визуально меняются местами) */
 bdi.ar.nw{white-space:nowrap}
+
+/* «Мизан». Чтение и оглавление */
+:root{--r-card:10px;--r-btn:9px;--r-chip:8px;--r-sheet:16px;--r-num:7px;--page:760px}
+html{scroll-padding-block-start:calc(var(--top-h) + 60px);font-variant-numeric:tabular-nums}
+.app{max-width:var(--page)}
+.view{grid-template-columns:minmax(0,1fr)}
+.top{gap:4px;box-shadow:0 -1px 0 0 var(--shell)}
+.top::before{content:"";position:absolute;inset:0;box-shadow:0 0 0 100vmax var(--shell);clip-path:inset(0 -100vmax);z-index:-1}
+.top:has(#saif:not([hidden])) .push{margin-inline-start:0}
+.top .hd-t{flex:1}
+.hd-t small{font-size:.875rem;white-space:normal;line-height:1.3}
+.top{min-height:60px}
+.top .hd-t small{overflow-wrap:anywhere}
+#saif,#saif.in-lesson{position:static;margin-inline-start:auto;flex:none}
+#saif .sf-ava{width:44px;height:44px;box-shadow:none;background:transparent;outline:0}
+#saif .sf-ava:is(:focus-visible,[aria-expanded=true]){outline:2px solid var(--saf)}
+#saif .sf-ava canvas{outline:1px solid var(--shell-mut)}
+#saif .sf-bubble{position:absolute;inset-block-start:calc(100% + 6px);inset-inline-end:12px;
+  width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - var(--top-h) - 30px);overflow-y:auto;
+  border-radius:12px;box-shadow:0 8px 18px rgba(14,17,45,.08);font-size:1rem}
+#saif .sf-bubble::after{display:none}
+.sf-ask input,.sf-txt,.sf-mb{font-size:1rem}
+.sf-ask input::placeholder{color:var(--muted)}
+.app.focus{padding-block-end:calc(36px + env(safe-area-inset-bottom,0px))}
+.steps{padding:0 6px;background:var(--surface);box-shadow:none;border-block-end:1px solid var(--line);justify-content:space-evenly}
+.stp,.stp.on{flex:1 1 auto;padding:0 3px;min-height:48px;color:var(--muted);background:none;overflow:visible;
+  font-size:clamp(.75rem,3.55vw,.9375rem);border-radius:0;font-weight:500;line-height:1.3}
+.stp.on{color:var(--mad-tx);box-shadow:inset 0 -3px var(--mad-tx);font-weight:600}
+.top,.steps{isolation:isolate}
+.btn,.card,.fold,.resume,.seg,.zchk,.zfb,.stp,.q .ans,.chip,.cell,.run,.wk-step{corner-shape:round}
+.card,.fold,.resume,.seg,.zchk,.zfb,.q .ans,.run,.wk-step{border-radius:10px}
+.btn,.chip,.cell,.seg button{border-radius:8px}
+.nav button.on{background:transparent}
+.nav button{font-size:.84375rem}
+.note,.sf-prow .disc{font-size:.96875rem;line-height:1.5}
+.edition,.contents{display:grid;align-content:start;gap:16px;grid-template-columns:minmax(0,1fr)}
+.mast{padding-block:26px 8px;gap:8px}
+.mast p{max-width:36ch;font-size:1rem;text-wrap:balance}
+.edition .mast p .ar{font:500 1.25rem/1.5 var(--font-ar);color:inherit}
+.resume{display:flex;flex-direction:column;text-align:start;align-items:stretch;gap:9px;padding:18px 20px}
+.resume-info{display:flex;align-items:center;justify-content:space-between;font-size:1rem;color:var(--mad-tx);font-weight:600}
+.resume-info span{color:var(--muted);font-weight:400;font-size:.9375rem}
+.resume .t-ar{font-size:calc(1.42rem * var(--ar-scale));line-height:1.65;text-wrap:balance}
+.resume .t-ru{font-size:1.05rem;line-height:1.5;color:var(--ink);text-wrap:pretty}
+.resume .go{padding-top:12px;margin-top:3px}
+.resume .go span{font-size:1rem}
+.sec-row{margin-block:12px 0}
+.sec-row .note{font-size:.9375rem}
+.thread::before{display:none}
+.li{grid-template-columns:34px minmax(0,1fr) auto;gap:10px;text-align:start;padding-block:12px;border-top:1px solid var(--line)}
+.li .node{margin:0;width:32px;height:32px;border-color:transparent;background-color:transparent}
+.li .node b{font-size:1rem}
+.li .tx b{font-weight:500;font-size:1.0625rem;line-height:1.4}
+.li .tx>.w{white-space:normal;overflow:visible;text-wrap:pretty;line-height:1.8;font-family:var(--font-ar);font-size:calc(1.25rem * var(--ar-scale))}
+.li .tx b .w{white-space:normal;overflow:visible}
+.li .st{font-size:.875rem}
+.ltitle{text-align:start;gap:7px;padding-block:6px 0}
+.ltitle .ar{font-size:calc(clamp(1.45rem,6.65vw,2rem)*var(--ar-scale));line-height:1.65}
+.ltitle>.note{color:var(--ink);font-size:1.075rem;text-wrap:pretty}
+.help-read{color:var(--muted);font-size:.9375rem}
+.help-read summary{cursor:pointer;line-height:2;color:var(--accent)}
+.help-read .note{padding:6px 0 8px}
+.view:has(.para){gap:0}
+.view:has(.para)>.ltitle{margin-block:16px}
+.card.para{gap:10px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:20px clamp(13px,3vw,26px) 14px}
+.ltitle+.para{border-radius:10px 10px 0 0}
+.card.para:has(+.lnav){border-radius:0 0 10px 10px;border:0}
+.view:has(.para) .lnav{margin-top:22px}
+.sf-prow{gap:6px;flex-wrap:wrap}
+.sf-prow .disc{white-space:normal;font-size:.9375rem}
+.sf-pbtn{font-size:.9375rem;padding:4px 0 4px 6px;border:0;border-radius:4px;min-height:44px}
+.sf-pbtn canvas{display:none}
+.sf-pbtn::before{content:"؟";font:700 1.25rem/1 var(--font-ar);color:var(--mad-tx)}
+.zchk{background:none;border-top:1px solid var(--line);padding:14px 0 0;border-radius:0}
+.zchk small,.zrange label{font-size:.9375rem;line-height:1.5}
+.zset>.lbl:first-child{display:none}
+.zfb .zrow{flex-wrap:wrap}
+.zfb .zrow .btn{flex:1 1 124px;padding-inline:6px}
+.rtable td.ru{font-size:.9375rem;line-height:1.55}
+.card:has(.cases18){container-type:inline-size}
+@container (max-width:425px){
+  .cases18,.cases18 thead,.cases18 tbody{display:block}
+  .cases18 tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding-block:6px}
+  .cases18 thead tr{border-color:var(--muted);align-items:end}
+  .cases18 th,.cases18 td{border:0;text-align:center;padding:2px 6px}
+  .cases18 th:last-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .cases18 td.ru{grid-column:1/-1;padding-block:4px 6px;text-align:start;color:var(--ink)}
+  .cases18 .w{white-space:normal}
+  .cases18 tbody tr:last-child{margin-bottom:14px}
+}
+@media(max-width:370px){
+  .hd-t small{font-size:.78rem}
+  .stp,.stp.on{padding-inline:1px;font-size:.75rem}
+  .card:not(.para){padding-inline:12px}
+  .li:has(.st:not(:empty)){grid-template-columns:34px minmax(0,1fr);row-gap:0}
+  .li:has(.st:not(:empty)) .st{grid-column:2}
+  .resume{padding-inline:15px}
+  .sf-prow .disc{font-size:.875rem;padding-inline:0}
+  .sf-pbtn{font-size:.875rem}
+  .sf-pbtn::before{display:none}
+}
+@media(min-width:940px){
+  .app:has(.edition){max-width:1096px}
+  .view:has(.edition){grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);gap:clamp(50px,7vw,100px);padding-top:40px}
+  .edition{position:sticky;top:calc(var(--top-h) + 36px);align-self:start;gap:32px}
+  .edition .mast{padding-top:0}
+  .edition .mast .ar{font-size:calc(3.75rem * var(--ar-scale))}
+  .edition .resume{padding:26px;gap:14px}
+  .edition .resume .t-ar{font-size:calc(1.7rem * var(--ar-scale))}
+  .contents .sec-row{margin-top:0}
+  .contents .h2{font-size:1.75rem}
+  .nav button{min-height:46px;flex-direction:row;gap:10px;font-size:1rem}
+}
+@media(min-width:940px) and (max-height:770px){.edition{position:static}}
+
 </style>
 </head>
 <body>
@@ -2237,7 +2352,7 @@ const LESSONS = [
     ['[1وَ]جِلَ', 'يَ[1وْ]جَلُ', '!При фатхе جَ буква و осталась.'],
     ['[1وَ]جُهَ', 'يَ[1وْ]جُهُ', '!При дамме جُ буква و осталась.'],
     ['[1يَ]سَرَ', 'يَ[1يْ]سِرُ', '!Даже перед касрой سِ буква ي осталась.'],
-  ])}<p class="note">В ${a('يَيْسِرُ')} две буквы ${a('ي')}. Первая обозначает лицо, а вторая входит в корень ${a('ي س ر')}. Поменяйте лицо и сравните с ${a('تَيْسِرُ')}.</p></div>
+  ], 'cases18')}<p class="note">В ${a('يَيْسِرُ')} две буквы ${a('ي')}. Первая обозначает лицо, а вторая входит в корень ${a('ي س ر')}. Поменяйте лицо и сравните с ${a('تَيْسِرُ')}.</p></div>
 
   <h2 class="h2">Какая огласовка стоит перед слабой буквой?</h2>
   <p>Огласовка перед безгласной слабой буквой может изменить саму букву. Такое превращение называют ${T('qalb', 'الْقَلْبُ')}.</p>
@@ -6508,14 +6623,14 @@ function zSetup() {
   const sel = (id, v) => `<select id="${id}" class="zsel" aria-label="${id === 'zfrom' ? 'С урока' : 'По урок'}">${ns.map(n => `<option value="${n}" ${n === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
   const hist = S.z.hist.slice(-5).reverse();
   return `<h1 class="h1">Зачёт</h1>
-  <p class="note">Вопросы и задания учебника по выбранным урокам, вперемешку. Каждую карточку проверяем сразу и показываем ответ учебника.</p>
+  <p class="note">Выберите уроки и вид заданий. После ответа вы сможете свериться с учебником.</p>
   ${r && r.i < r.cards.length ? `<div class="card zcont"><span>Начатый зачёт: уроки ${zRange(r)}, карточка ${r.i + 1} из ${r.cards.length}</span><div class="zrow"><button class="btn" data-act="z-resume">Продолжить</button><button class="btn ghost" data-act="z-drop">Прервать</button></div></div>` : ''}
   <div class="card zset">
     <span class="lbl">Уроки</span>
     <div class="zrange"><label>с урока ${sel('zfrom', S.z.from)}</label><label>по урок ${sel('zto', S.z.to)}</label></div>
     <span class="lbl">Что проверять</span>
     <div class="seg">${ZMODES.map(([v, t]) => `<button class="${S.z.mode === v ? 'on' : ''}" data-act="z-mode" data-v="${v}">${t}</button>`).join('')}</div>
-    <label class="zchk"><input type="checkbox" id="zskip" ${S.z.skipStar ? 'checked' : ''}><span><b>Не учитывать карточки со звёздочкой</b><small>Это вопросы и задания, для которых нужны примечания учебника. Они всё равно появятся, но их можно будет пропустить.</small></span></label>
+    <label class="zchk"><input type="checkbox" id="zskip" ${S.z.skipStar ? 'checked' : ''}><span><b>Разрешить пропуск карточек со звёздочкой</b><small>Для них нужны примечания учебника. Пропущенные карточки не влияют на результат.</small></span></label>
     <p class="note">${cnt} ${plural(cnt, ['карточка', 'карточки', 'карточек'])}${st ? `, из них со звёздочкой — ${st}` : ''}.</p>
     <button class="btn block" data-act="z-start" ${cnt ? '' : 'disabled'}>Начать зачёт</button>
   </div>
@@ -6819,12 +6934,12 @@ async function zCheckAi(c, z, st, idk) {
     zFinish(v, det + ref + (v === 'ok' ? '' : `<button class="linkbtn" data-act="z-appeal">Не согласен с проверкой</button>`));
   } catch (err) {
     st.busy = false;
-    zSelf(c, st, ref + `<span class="lbl">Что должно быть в ответе</span>${must}`, 'Не удалось связаться с проверкой.');
+    zSelf(c, st, ref + `<span class="lbl">Что должно быть в ответе</span>${must}`, 'Автопроверка недоступна.');
   }
 }
 function zSelf(c, st, ref, why) {
   st.self = true; st.selfRef = ref;
-  st.fb = `<div class="zfb info"><b>${why} Сравните свой ответ с ответом учебника.</b>${ref}<div class="zrow"><button class="btn ghost" data-act="z-self" data-v="bad">Не засчитывать</button><button class="btn" data-act="z-self" data-v="ok">Засчитать себе</button></div></div>`;
+  st.fb = `<div class="zfb info"><b>${why} Сравните свой ответ с ответом учебника.</b>${ref}<div class="zrow"><button class="btn ghost" data-act="z-self" data-v="bad">Не засчитать</button><button class="btn" data-act="z-self" data-v="ok">Засчитать</button></div></div>`;
   zUpd();
 }
 async function zAskForms(c, e, asks) {
@@ -7073,7 +7188,7 @@ function render() {
 }
 function header() {
   const set = `<button class="icon-btn push" data-act="settings" aria-label="Настройки">${I.sliders}</button>`;
-  if (zFocus()) { const r = S.z.run; return `<button class="icon-btn" data-act="z-out" aria-label="Выйти из зачёта" style="margin-left:-10px">${I.back}</button><div class="hd-t"><b>Зачёт</b><small>Уроки ${zRange(r)} · ${r.i < r.cards.length ? `${r.i + 1} из ${r.cards.length}` : 'итог'}</small></div>${set}`; }
+  if (zFocus()) { const r = S.z.run; return `<button class="icon-btn" data-act="z-out" aria-label="Выйти из зачёта" style="margin-left:-10px">${I.back}</button><div class="hd-t"><b>Зачёт</b><small>${r.from === r.to ? 'Урок' : 'Уроки'} ${zRange(r)} · ${r.i < r.cards.length ? `${r.i + 1} из ${r.cards.length}` : 'итог'}</small></div>${set}`; }
   if (R === 'lesson') { const L = lessonBy(CUR); return `<button class="icon-btn" data-go="home" aria-label="Назад к урокам" style="margin-left:-10px">${I.back}</button><div class="hd-t"><b>Урок ${L.n}</b><small>${L.short}</small></div>${set}`; }
   return `<div class="brand">Мизан<span class="brand-ar" lang="ar" dir="rtl">ميزان</span></div>${set}`;
 }
@@ -7087,20 +7202,24 @@ function vHome() {
   const L = lessonBy(heroN), started = S.max[heroN] !== undefined, done = !!S.done[heroN];
   const doneCount = LESSONS.filter(x => S.done[x.n]).length;
   return `
-  <section class="mast">
-    <div class="ar" lang="ar">التَّصْرِيفُ</div>
-    <p>Сарф по учебнику на основе «العزي». Текст автора, объяснения, вопросы и задания каждого урока.</p>
-  </section>
-  <button class="resume" data-lesson="${L.n}">
-    <span class="medal" style="--p:${progressOf(L.n) / NS}" aria-label="Урок ${L.n}, пройдено шагов: ${progressOf(L.n)} из ${NS}"><b>${L.n}</b></span>
-    <span class="tx"><span class="lbl">${done ? 'Пройден' : started ? 'Вы остановились здесь' : 'Следующий урок'}</span><span class="t-ar" lang="ar">${L.ar}</span><span class="t-ru">${L.ru}</span></span>
-    <span class="go"><span>${started && !done ? 'Продолжить' : 'Открыть урок'}${I.arrow}</span>${pips(progressOf(heroN))}</span>
-  </button>
-  <div class="sec-row"><h2 class="h2">Уроки</h2><span class="note">${doneCount} из ${TOTAL} пройдено</span></div>
+  <div class="edition">
+    <section class="mast">
+      <div class="ar" lang="ar" dir="rtl">التَّصْرِيفُ</div>
+      <p>Арабская морфология по учебнику «<bdi lang="ar" class="ar">العزي</bdi>»</p>
+    </section>
+    <button class="resume" data-lesson="${L.n}">
+      <span class="resume-info">Урок ${L.n}<span>${done ? 'Пройден' : started ? STEPS[S.at[L.n] || 0] : 'Текст'}</span></span>
+      <span class="t-ar" lang="ar" dir="rtl">${L.ar}</span>
+      <span class="t-ru">${L.ru}</span>
+      <span class="go"><span>${started && !done ? 'Продолжить' : 'Открыть урок'}${I.arrow}</span>${pips(progressOf(heroN))}</span>
+    </button>
+  </div>
+  <div class="contents">
+  <div class="sec-row"><h2 class="h2">Уроки</h2><span class="note">Пройдено ${doneCount} из ${LESSONS.length}</span></div>
   <div class="thread">
     ${LESSONS.map(x => { const p = progressOf(x.n), d = !!S.done[x.n]; return `<button class="li ${d ? 'done' : ''} ${x.n === heroN ? 'cur' : ''}" data-lesson="${x.n}"><span class="node">${NODE}<b>${x.n}</b></span><span class="tx"><b>${x.short}</b>${ar(x.ar)}</span><span class="st ${d ? 'ok' : ''}">${d ? 'пройден' : p ? `${p} из ${NS}` : ''}</span></button>`; }).join('')}
-    <div class="li soon"><span class="node">${NODE}<b>…</b></span><span class="tx"><b>Уроки ${LESSONS.length + 1}–${TOTAL} появятся по мере работы</b></span><span></span></div>
-  </div>`;
+    <div class="li soon"><span class="node">${NODE}<b>…</b></span><span class="tx"><b>Уроки ${LESSONS.length + 1}–${TOTAL} готовятся к публикации</b></span><span></span></div>
+  </div></div>`;
 }
 
 /* ============ LESSON ============ */
@@ -7120,12 +7239,14 @@ const disc = (id, label) => `<button class="disc" data-act="tgl" data-t="${id}" 
 const paneAttr = id => `id="${id}" ${isOpen(id) ? '' : 'hidden'}`;
 function stText(L) {
   return `
-  <div class="ltitle"><div class="ar" lang="ar" dir="rtl">${L.ar}${L.fn0 ? `<sup class="fn" data-fn="${L.fn0}" role="button" tabindex="0" aria-label="Примечание ${L.fn0}">${L.fn0}</sup>` : ''}</div><p class="note">${L.ru}.${L.fn0 || (BOOK[L.n] && BOOK[L.n].fn) ? ' Цифра — примечание учебника: нажмите, чтобы прочитать его.' : ''} Нажмите на любое слово, чтобы увидеть его перевод. Подчёркнутые слова — термины.</p></div>
+  <div class="ltitle"><div class="ar" lang="ar" dir="rtl">${L.ar}${L.fn0 ? `<sup class="fn" data-fn="${L.fn0}" role="button" tabindex="0" aria-label="Примечание ${L.fn0}">${L.fn0}</sup>` : ''}</div><p class="note">${L.ru}.</p>
+    <details class="help-read"><summary>Как читать текст</summary>
+    <p class="note">Нажмите на слово для перевода. Подчёркнутые слова открывают словарь терминов. Цифры ведут к примечаниям учебника.</p></details></div>
   ${L.text.map((p, i) => { const id = `tr${L.n}-${i}`; return `
   <div class="card para">
     ${p.h ? `<div class="para-h" lang="ar">${p.h}</div>` : ''}
     <p class="ar src" lang="ar">${tw(p.src)}</p>
-    ${disc(id, 'Перевод и словосочетания')}
+    ${disc(id, 'Перевод и фразы')}
     <div class="pane" ${paneAttr(id)}>
       <p>${mix(p.tr)}</p>
       ${(g => g.length ? `<div class="gl">${g.map(([w, r]) => `${ar(w)}<span>${mix(r)}</span>`).join('')}</div>` : '')(glAll(p))}
@@ -8040,8 +8161,9 @@ function saifRender() {
   let box = $('#saif');
   if (!box) {
     box = document.createElement('div'); box.id = 'saif';
-    box.innerHTML = `<div class="sf-bubble" role="dialog" aria-label="Сайфумалик" hidden></div><button class="sf-ava" data-sf="ava" aria-label="Спросить Сайфумалика" aria-expanded="false">${saifFace('спокойный')}</button>`;
-    document.body.append(box);
+    box.innerHTML = `<div class="sf-bubble" role="dialog" aria-label="Сайфумалик" hidden></div><button class="sf-ava" data-sf="ava" aria-label="Спросить Сайфумалика" title="Спросить Сайфумалика" aria-expanded="false">${saifFace('спокойный','xs')}</button>`;
+    const settings = $('#top [data-act="settings"]');
+    $('#top').insertBefore(box, settings || null);
   }
   box.hidden = !saifVisible();
   box.classList.toggle('in-lesson', R === 'lesson');
