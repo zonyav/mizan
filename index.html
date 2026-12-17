@@ -1074,6 +1074,8 @@ bdi.ar.nw{white-space:nowrap}
 html{scroll-padding-block-start:calc(var(--top-h) + 60px);font-variant-numeric:tabular-nums}
 .app{max-width:var(--page)}
 .view{grid-template-columns:minmax(0,1fr)}
+/* Мгновенное открытие урока и в браузерах без View Transitions. */
+[data-lesson-motion="none"] .view[data-page="lesson"]{animation:none}
 .top{gap:4px;box-shadow:0 -1px 0 0 var(--shell)}
 .top::before{content:"";position:absolute;inset:0;box-shadow:0 0 0 100vmax var(--shell);clip-path:inset(0 -100vmax);z-index:-1}
 .top:has(#saif:not([hidden])) .push{margin-inline-start:0}
@@ -1186,7 +1188,7 @@ html{scroll-padding-block-start:calc(var(--top-h) + 60px);font-variant-numeric:t
 </style>
 </head>
 <body>
-<div class="app" id="app">
+<div class="app" id="app" data-lesson-motion="none">
   <header class="top" id="top"></header>
   <main id="view"></main>
 </div>
@@ -7179,7 +7181,7 @@ function rerender() { const y = window.scrollY; render(); window.scrollTo(0, y);
 function render() {
   $('#top').innerHTML = header();
   const views = { home: vHome, lesson: vLesson, ref: vRef, zachet: vZachet };
-  $('#view').innerHTML = `<div class="view">${views[R]()}</div>`;
+  $('#view').innerHTML = `<div class="view" data-page="${R}">${views[R]()}</div>`;
   const focus = R === 'lesson' || zFocus();
   $('#nav').hidden = focus; $('#app').classList.toggle('focus', focus);
   $('#nav').innerHTML = [['home', 'Уроки', I.course], ['zachet', 'Зачёт', I.check], ['ref', 'Справочник', I.ref]].map(([id, n, i]) => `<button class="${R === id ? 'on' : ''}" data-go="${id}" ${R === id ? 'aria-current="page"' : ''}>${i}${n}</button>`).join('');
@@ -7677,9 +7679,10 @@ function hap(kind) {
 
 /* ---- переходы (View Transitions): вперёд — сдвиг влево, назад — вправо, разделы — наплыв ---- */
 const HAS_VT = !!document.startViewTransition;
+const slideLessons = $('#app').dataset.lessonMotion !== 'none';
 if (HAS_VT) document.documentElement.classList.add('vt');
 function vt(dir, fn) {
-  if (!HAS_VT || calm() || document.hidden) return fn();
+  if (!HAS_VT || calm() || document.hidden || (!slideLessons && dir !== 'tab')) return fn();
   const h = document.documentElement; h.dataset.vt = dir;
   let ran = false;
   const run = () => { ran = true; fn(); };
@@ -7717,24 +7720,29 @@ addEventListener('touchmove', e => {
   const p = e.touches[0], dx = p.clientX - SW.x, dy = p.clientY - SW.y;
   if (!SW.lock && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
     SW.lock = Math.abs(dx) > Math.abs(dy) * 1.6 && !String(getSelection()) ? 1 : -1;
-    if (SW.lock === 1) swView().classList.add('swiping');
+    if (SW.lock === 1 && slideLessons) swView().classList.add('swiping');
   }
   if (SW.lock !== 1) return;
+  SW.dx = dx;
+  if (!slideLessons) return;
   const cur = stepOf(), edge = (dx > 0 && cur === 0) || (dx < 0 && cur === NS - 1);
-  SW.dx = dx; swView().style.setProperty('--sw', (edge ? dx * .12 : dx * .35) + 'px');
+  swView().style.setProperty('--sw', (edge ? dx * .12 : dx * .35) + 'px');
 }, { passive: true });
 function swEnd(e) {
   if (!SW) return;
   const s = SW, v = swView(); SW = null;
   if (s.lock !== 1) return;
-  v.classList.remove('swiping'); v.classList.add('sw-back'); v.style.removeProperty('--sw');
-  setTimeout(() => v.classList.remove('sw-back'), 220);
+  if (slideLessons) {
+    v.classList.remove('swiping'); v.classList.add('sw-back'); v.style.removeProperty('--sw');
+    setTimeout(() => v.classList.remove('sw-back'), 220);
+  }
   if (!e || e.type === 'touchcancel') return;
   const dt = Date.now() - s.t, far = Math.abs(s.dx) > 70 || (Math.abs(s.dx) > 35 && dt < 260);
   if (!far) return;
   const nx = stepOf() + (s.dx < 0 ? 1 : -1);
   const b = document.querySelector(`.stp[data-v="${nx}"]`); if (!b) return;
-  v.classList.remove('sw-back'); hap('step'); ACT.step(b);
+  if (slideLessons) v.classList.remove('sw-back');
+  hap('step'); ACT.step(b);
 }
 addEventListener('touchend', swEnd, { passive: true });
 addEventListener('touchcancel', swEnd, { passive: true });
