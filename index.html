@@ -355,7 +355,7 @@ p{margin:0}
 .xcard{display:grid;gap:14px}
 .sub{font:600 15px var(--font-ui)}
 .rules{display:grid;gap:14px}
-.rule{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+.rule{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
 .rule > .qn{padding-top:0}
 .rule p + p,.rule p + .flow,.rule .flow + p,.rule .flow + .flow{margin-top:6px}
 .flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;direction:rtl;font-size:calc(1.45rem*var(--ar-scale));line-height:1.8}
@@ -1094,6 +1094,18 @@ html{scroll-padding-block-start:calc(var(--top-h) + 60px);font-variant-numeric:t
 .sf-ask input,.sf-txt,.sf-mb{font-size:1rem}
 .sf-ask input::placeholder{color:var(--muted)}
 .app.focus{padding-block-end:calc(36px + env(safe-area-inset-bottom,0px))}
+/* Шапка и вкладки живут весь урок. При переходе меняется только содержимое ниже. */
+.app.lesson-page{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+  max-width:none;height:100vh;height:100dvh;padding:0}
+.lesson-page #view{min-height:0}
+.lesson-page .view{height:100%;grid-template-rows:auto minmax(0,1fr);gap:0}
+.lesson-page .top,.lesson-page .steps{position:relative;top:auto;width:100%;max-width:var(--page);margin-inline:auto}
+#lesson-pane{min-height:0;overflow-y:auto;overflow-x:hidden;overflow-anchor:none;scrollbar-gutter:stable both-edges;
+  touch-action:pan-y pinch-zoom;overscroll-behavior-y:contain;scroll-behavior:auto}
+#lesson-pane:focus-visible{outline-offset:-2px}
+.lesson-content{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:var(--page);
+  margin-inline:auto;padding:16px 16px calc(36px + env(safe-area-inset-bottom,0px))}
+.lesson-content>*{min-width:0}
 .steps{padding:0 6px;background:var(--surface);box-shadow:none;border-block-end:1px solid var(--line);justify-content:space-evenly}
 .stp,.stp.on{flex:1 1 auto;padding:0 3px;min-height:48px;color:var(--muted);background:none;overflow:visible;
   font-size:clamp(.75rem,3.55vw,.9375rem);border-radius:0;font-weight:500;line-height:1.3}
@@ -1132,8 +1144,8 @@ html{scroll-padding-block-start:calc(var(--top-h) + 60px);font-variant-numeric:t
 .help-read{color:var(--muted);font-size:.9375rem}
 .help-read summary{cursor:pointer;line-height:2;color:var(--accent)}
 .help-read .note{padding:6px 0 8px}
-.view:has(.para){gap:0}
-.view:has(.para)>.ltitle{margin-block:16px}
+.lesson-content:has(.para){gap:0}
+.lesson-content:has(.para)>.ltitle{margin-block-end:16px}
 .card.para{gap:10px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:20px clamp(13px,3vw,26px) 14px}
 .ltitle+.para{border-radius:10px 10px 0 0}
 .card.para:has(+.lnav){border-radius:0 0 10px 10px;border:0}
@@ -7184,6 +7196,7 @@ function render() {
   $('#view').innerHTML = `<div class="view" data-page="${R}">${views[R]()}</div>`;
   const focus = R === 'lesson' || zFocus();
   $('#nav').hidden = focus; $('#app').classList.toggle('focus', focus);
+  $('#app').classList.toggle('lesson-page', R === 'lesson');
   $('#nav').innerHTML = [['home', 'Уроки', I.course], ['zachet', 'Зачёт', I.check], ['ref', 'Справочник', I.ref]].map(([id, n, i]) => `<button class="${R === id ? 'on' : ''}" data-go="${id}" ${R === id ? 'aria-current="page"' : ''}>${i}${n}</button>`).join('');
   if (focus) wkRender();
   document.documentElement.style.setProperty('--top-h', $('#top').offsetHeight + 'px');
@@ -7228,13 +7241,36 @@ function vHome() {
 function vLesson() {
   const L = lessonBy(CUR), s = stepOf(), mx = S.max[CUR] || 0;
   const steps = `<nav class="steps" aria-label="Шаги урока">${STEPS.map((n, i) => `<button class="stp ${i === s ? 'on' : ''} ${i <= mx && i !== s ? 'seen' : ''}" data-act="step" data-v="${i}" ${i === s ? 'aria-current="step"' : ''}><i></i>${n}</button>`).join('')}</nav>`;
+  return steps + `<div id="lesson-pane" role="region" aria-label="${STEPS[s]}" tabindex="0"><div class="lesson-content">${lessonContent(L, s)}</div></div>`;
+}
+function lessonContent(L, s) {
   const body = [stText, stExplain, stWorked, stQuestions, stTasks][s](L);
   const nx = lessonBy(CUR + 1);
   const fwd = s < NS - 1
     ? `<button class="btn" data-act="step" data-v="${s + 1}">Дальше: ${STEPS[s + 1].toLowerCase()}</button>`
     : S.done[CUR] ? (nx ? `<button class="btn" data-lesson="${nx.n}">Урок ${nx.n}${I.arrow}</button>` : `<button class="btn" data-go="home">К урокам</button>`)
       : `<button class="btn" data-act="finish">Завершить урок</button>`;
-  return steps + body + `<div class="lnav">${s > 0 ? `<button class="btn ghost" data-act="step" data-v="${s - 1}" aria-label="Назад">${I.back}</button>` : ''}${fwd}</div>`;
+  return body + `<div class="lnav">${s > 0 ? `<button class="btn ghost" data-act="step" data-v="${s - 1}" aria-label="Назад">${I.back}</button>` : ''}${fwd}</div>`;
+}
+function changeLessonStep(el) {
+  const s = +el.dataset.v, pane = $('#lesson-pane');
+  if (!pane || !Number.isInteger(s) || s < 0 || s >= NS) return;
+  if (s !== stepOf()) {
+    const body = lessonContent(lessonBy(CUR), s);
+    S.at[CUR] = s;
+    S.max[CUR] = Math.max(S.max[CUR] || 0, s);
+    persist();
+    document.querySelectorAll('.steps .stp').forEach((tab, i) => {
+      tab.classList.toggle('on', i === s);
+      tab.classList.toggle('seen', i !== s && i <= S.max[CUR]);
+      if (i === s) tab.setAttribute('aria-current', 'step');
+      else tab.removeAttribute('aria-current');
+    });
+    pane.setAttribute('aria-label', STEPS[s]);
+    pane.querySelector('.lesson-content').innerHTML = body;
+    if (s === 2) wkRender();
+  }
+  pane.scrollTop = 0;
 }
 const isOpen = id => OPEN.has(id);
 const disc = (id, label) => `<button class="disc" data-act="tgl" data-t="${id}" aria-expanded="${isOpen(id)}">${I.chev}${label}</button>`;
@@ -7528,7 +7564,7 @@ const ACT = {
   settings: () => openSheet(settingsHtml()),
   close: closeSheet,
   theme: el => { S.theme = el.dataset.v; persist(); applyLook(); $('#sheet').innerHTML = '<div class="grab"></div>' + settingsHtml(); },
-  step: el => { const v = +el.dataset.v; S.at[CUR] = v; S.max[CUR] = Math.max(S.max[CUR] || 0, v); persist(); render(); window.scrollTo(0, 0); },
+  step: changeLessonStep,
   tgl: el => {
     const id = el.dataset.t, p = document.getElementById(id); if (!p) return;
     p.hidden = !p.hidden; p.hidden ? OPEN.delete(id) : OPEN.add(id);
@@ -8216,10 +8252,11 @@ function saifBack() {
   const f = SF_BACK; SF_BACK = null; saifBackShow(); if (!f) return;
   if (f.R === 'lesson') { S.at[f.CUR] = f.step; persist(); if (f.CUR !== CUR || R !== 'lesson') openLesson(f.CUR); else render(); }
   else go(f.R);
-  setTimeout(() => window.scrollTo(0, f.y), 360);
+  const scroller = $('#lesson-pane') || document.scrollingElement;
+  requestAnimationFrame(() => { if (scroller.isConnected && R === f.R) scroller.scrollTop = f.y; });
 }
 function saifGoSrc(b) {
-  SF_BACK = { R, CUR, step: R === 'lesson' ? stepOf() : 0, y: window.scrollY };
+  SF_BACK = { R, CUR, step: R === 'lesson' ? stepOf() : 0, y: ($('#lesson-pane') || document.scrollingElement).scrollTop };
   closeSheet(); SF.open = false; const n = +b.dataset.n, s = +b.dataset.s, i = b.dataset.i;
   S.at[n] = s; S.max[n] = Math.max(S.max[n] || 0, s); persist();
   if (n !== CUR || R !== 'lesson') openLesson(n); else { render(); window.scrollTo(0, 0); }
