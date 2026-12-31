@@ -1049,6 +1049,7 @@ canvas.sf-face.xs{border-radius:50%;background:var(--shell,#1E2559);flex:none}
   box-shadow:0 8px 24px -10px rgba(15,18,41,.5);cursor:pointer;max-width:calc(100vw - 32px);animation:sf-in .2s ease}
 #sf-back svg{width:18px;height:18px;flex:none}
 #sf-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:has(#saif:not([hidden]) .sf-bubble:not([hidden])) #sf-back{display:none}
 /* голосовой ввод */
 .sf-ask .sf-mic{flex:none;width:40px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--accent);display:grid;place-items:center;cursor:pointer}
 .sf-ask .sf-mic svg{width:19px;height:19px}
@@ -8165,7 +8166,8 @@ async function saifRemote(kind, arg, att) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
   try {
     const r = await fetch(SAIF_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
-    const j = await r.json(); if (!r.ok || !j.short) throw new Error(j.error || r.status);
+    const j = await r.json();
+    if (!r.ok || !j.short) throw Object.assign(new Error(j.error || r.status), { reason: j.reason, status: j.providerStatus || r.status });
     return { mood: j.mood, short: sfFmt(j.short), full: j.full ? sfFmt(j.full, true) : '', src: sfSrcMap(j.src), plainShort: j.short };
   } finally { clearTimeout(to); }
 }
@@ -8184,7 +8186,16 @@ function saifAsk(kind, arg, userText) {
     saifRender(); saifSheetUpdate();
   };
   if (SAIF_URL) {
-    saifRemote(kind, arg || {}, att).then(done).catch(() => { SF.log.pop(); done({ mood: 'сарказм', short: 'Связь пропала, вацок. Попробуй ещё раз чуть позже.', src: null }); SF.log.pop(); });
+    saifRemote(kind, arg || {}, att).then(done).catch(e => {
+      const short = e.status === 402 ? 'Сервис ответов временно недоступен. Владельцу курса нужно проверить баланс и лимиты Polza.ai.'
+        : e.status === 429 ? 'Сейчас слишком много запросов. Попробуй чуть позже.'
+        : e.status === 502 || e.name === 'AbortError' ? 'Не удалось получить ответ от ИИ. Попробуй ещё раз чуть позже.'
+        : 'Не удалось связаться с сервером. Проверь соединение и попробуй ещё раз.';
+      if (kind === 'free' && !SF.draft) SF.draft = arg.q;
+      SF.log.pop();
+      done({ mood: 'спокойный', short, src: null, failed: true });
+      SF.log.pop();
+    });
     return;
   }
   clearTimeout(SF.timer);
@@ -8217,7 +8228,7 @@ const saifSrc = s => s ? `<button class="sf-src" data-sf="src" data-n="${s.n}" d
 function saifBubble() {
   if (SF.busy) return `<div class="sf-head"><b>Сайфумалик</b></div><div class="sf-dots" aria-label="Сайфумалик пишет"><i></i><i></i><i></i></div>`;
   const a = SF.last || saifAnswer('hello', { att: SF.att });
-  const answered = !!SF.last;
+  const answered = !!SF.last && !SF.last.failed;
   return `<div class="sf-head"><b>Сайфумалик</b><button class="sf-x" data-sf="x" aria-label="Закрыть">×</button></div>
     <div class="sf-txt" aria-live="polite">${a.short}</div>
     ${answered ? `<div class="sf-row"><button class="sf-more" data-sf="more">Подробнее ›</button></div>` : ''}
