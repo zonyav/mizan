@@ -6,7 +6,7 @@
 <title>Мизан</title>
 <meta name="description" content="Мизан — курс арабской морфологии (сарф) по учебнику «التصريف»: текст автора, объяснения, вопросы и задания учебника, спрягатель.">
 <meta name="theme-color" content="#1E2559" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#20275C" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1B1B1A" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -934,7 +934,7 @@ body{font-family:var(--font-ui);font-size:16.5px}
 .app.focus{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 canvas.sf-face{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .sf-ava{width:64px;height:64px;border-radius:50%;padding:0;border:0;display:grid;place-items:center;outline:2px solid var(--surface);outline-offset:-1px;background:var(--shell,#1E2559);overflow:hidden;cursor:pointer;
-  box-shadow:0 8px 22px -8px rgba(15,18,41,.55);transition:transform .15s ease}
+  box-shadow:0 8px 22px -8px rgba(var(--shade-rgb,15,18,41),.55);transition:transform .15s ease}
 .sf-ava canvas{display:block}
 .sf-ava:active{transform:scale(.94)}
 .sf-ava[aria-expanded="true"]{outline-color:var(--saf,#E2A33B)}
@@ -943,7 +943,7 @@ canvas.sf-face{image-rendering:pixelated;image-rendering:crisp-edges;display:blo
 .sf-ava:focus-visible{outline:3px solid var(--saf,#E2A33B);outline-offset:2px}
 
 .sf-bubble{position:relative;box-sizing:border-box;width:min(300px,calc(100vw - 28px));grid-template-columns:minmax(0,1fr);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;
-  padding:12px 14px;box-shadow:0 14px 36px -14px rgba(15,18,41,.45);display:grid;gap:9px;animation:sf-in .18s ease;font-size:15px;line-height:1.45}
+  padding:12px 14px;box-shadow:0 14px 36px -14px rgba(var(--shade-rgb,15,18,41),.45);display:grid;gap:9px;animation:sf-in .18s ease;font-size:15px;line-height:1.45}
 .sf-bubble[hidden]{display:none}
 @keyframes sf-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
 .sf-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1024,7 +1024,7 @@ canvas.sf-face.xs{border-radius:50%;background:var(--shell,#1E2559);flex:none}
 /* «← Вернуться» после перехода по ссылке-источнику */
 #sf-back{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--top-h,64px) + 10px);z-index:46;display:inline-flex;align-items:center;gap:6px;
   border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px 8px 10px;font:600 14px var(--font-ui,inherit);
-  box-shadow:0 8px 24px -10px rgba(15,18,41,.5);cursor:pointer;max-width:calc(100vw - 32px);animation:sf-in .2s ease}
+  box-shadow:0 8px 24px -10px rgba(var(--shade-rgb,15,18,41),.5);cursor:pointer;max-width:calc(100vw - 32px);animation:sf-in .2s ease}
 #sf-back svg{width:18px;height:18px;flex:none}
 #sf-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body:has(#saif:not([hidden]) .sf-bubble:not([hidden])) #sf-back{display:none}
@@ -1068,7 +1068,7 @@ html{scroll-padding-block-start:calc(var(--top-h) + 60px);font-variant-numeric:t
 #saif .sf-ava canvas{outline:1px solid var(--shell-mut)}
 #saif .sf-bubble{position:absolute;inset-block-start:calc(100% + 6px);inset-inline-end:12px;
   width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - var(--top-h) - 30px);overflow-y:auto;
-  border-radius:12px;box-shadow:0 8px 18px rgba(14,17,45,.08);font-size:1rem}
+  border-radius:12px;box-shadow:0 8px 18px rgba(var(--shade-rgb,14,17,45),.08);font-size:1rem}
 #saif .sf-bubble::after{display:none}
 .sf-ask input,.sf-txt,.sf-mb{font-size:1rem}
 .sf-ask input::placeholder{color:var(--muted)}
@@ -1175,6 +1175,26 @@ html{scroll-padding-block-start:calc(var(--top-h) + 60px);font-variant-numeric:t
   .nav button{min-height:46px;flex-direction:row;gap:10px;font-size:1rem}
 }
 @media(min-width:940px) and (max-height:770px){.edition{position:static}}
+
+/* Графитовая тема только для Мизана. */
+:root[data-theme="dark"]{
+  --bg:#131312; --surface:#1F1F1D; --surface-2:#2B2B28;
+  --ink:#F5F2EA; --muted:#BEBBB2; --line:#3D3D39; --line-strong:#818078;
+  --accent:#E9D1A4; --accent-ink:#191814; --accent-soft:#383329;
+  --shell:#1B1B1A; --shell-2:#30302D; --shell-ink:#F8F5ED; --shell-mut:#C5C2B9;
+  --seg-on:#41403B; --saf:#EDB95F; --saf-ink:#211B11;
+  --mad:#B83B31; --mad-tx:#FF8979; --knot-k:rgba(0,0,0,.16); --shade-rgb:0,0,0;
+}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]){
+  --bg:#131312; --surface:#1F1F1D; --surface-2:#2B2B28;
+  --ink:#F5F2EA; --muted:#BEBBB2; --line:#3D3D39; --line-strong:#818078;
+  --accent:#E9D1A4; --accent-ink:#191814; --accent-soft:#383329;
+  --shell:#1B1B1A; --shell-2:#30302D; --shell-ink:#F8F5ED; --shell-mut:#C5C2B9;
+  --seg-on:#41403B; --saf:#EDB95F; --saf-ink:#211B11;
+  --mad:#B83B31; --mad-tx:#FF8979; --knot-k:rgba(0,0,0,.16); --shade-rgb:0,0,0;
+}
+}
 
 </style>
 </head>
