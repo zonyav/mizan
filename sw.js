@@ -1,7 +1,7 @@
 /* Офлайн и установка как приложение. Страница — сначала из сети (чтобы обновления приходили сразу),
    без сети или при медленной сети — из кэша. Иконки и шрифты — из кэша, обновляются в фоне. */
-const P = 'mizan-', V = P + 'f27d3385b';
-const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/jost-cyrillic-880f7b.woff2', 'fonts/jost-latin-b58a58.woff2', 'fonts/noto-naskh-arabic-arabic-6db390.woff2', 'fonts/noto-naskh-arabic-latin-cbf017.woff2', 'fonts/reem-kufi-arabic-e75323.woff2', 'fonts/reem-kufi-latin-0f10f2.woff2'];
+const P = 'mizan-', V = P + 'inline-fonts-1';
+const CORE = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
